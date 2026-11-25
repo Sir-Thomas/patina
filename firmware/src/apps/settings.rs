@@ -115,7 +115,7 @@ impl SettingsApp {
         ctx: &mut AppContext,
     ) -> EventResponse {
         if location.x <= 120 && location.y <= 120 {
-            ctx.vibration_short();
+            ctx.haptic();
             self.settings.brightness = match self.settings.brightness {
                 BrightnessLevel::Low => BrightnessLevel::Medium,
                 BrightnessLevel::Medium => BrightnessLevel::High,

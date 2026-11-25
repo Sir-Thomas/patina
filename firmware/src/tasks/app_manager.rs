@@ -197,6 +197,7 @@ impl<A: Accelerometer, B: Backlight, D: Display, V: Vibrator> AppManager<A, B, D
                         self.accelerometer.stop().await;
                     }
                 }
+                Command::Haptic => self.haptic().await,
                 Command::RotateScreen => self.rotate_screen().await,
                 Command::SetBrightness(level) => {
                     self.backlight.set_brightness(level);
@@ -228,7 +229,7 @@ impl<A: Accelerometer, B: Backlight, D: Display, V: Vibrator> AppManager<A, B, D
         }
     }
 
-    pub async fn short_vibration(&mut self) {
+    pub async fn haptic(&mut self) {
         self.vibrator.pulse(Duration::from_millis(15)).await;
     }
 

@@ -8,6 +8,7 @@ use crate::signals::BATTERY;
 #[derive(Clone, Debug)]
 pub enum Command {
     EnableAccelerometer(bool),
+    Haptic,
     RotateScreen,
     SetBrightness(BrightnessLevel),
     ValidateFirmware,
@@ -92,6 +93,10 @@ impl AppContext {
 
     pub fn validate_firmware(&mut self) {
         self.commands.push(Command::ValidateFirmware).unwrap();
+    }
+
+    pub fn haptic(&mut self) {
+        self.commands.push(Command::Haptic).unwrap();
     }
 
     pub fn vibration_pattern(&mut self, on: Duration, off: Duration, repetitions: u8) {

@@ -54,6 +54,8 @@ pub struct PatinaGattServer {
     // heart_rate: HeartRateService,
     #[service]
     nordic_dfu: NordicDfuService,
+    #[service]
+    notification: NotificationService,
 }
 
 struct DfuDevice<'a> {
@@ -337,6 +339,11 @@ async fn handle_write_event(
             Timer::after_secs(4).await;
             cortex_m::peripheral::SCB::sys_reset();
         }
+    } else if handle == server.notification.alert.handle {
+        let reply = event.accept()?;
+        info!("[ble] Notification");
+        EVENT_QUEUE.send(SystemEvent::Notification).await;
+        reply.send().await;
     } else {
         event.with_data(|offset, data| {
             info!(

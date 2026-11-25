@@ -134,6 +134,10 @@ impl<A: Accelerometer, B: Backlight, D: Display, V: Vibrator> AppManager<A, B, D
                 info!("[Bluetooth] Disconnected");
                 self.context.set_bluetooth_connected(false);
             }
+            SystemEvent::Notification => {
+                self.vibration_short().await;
+                return;
+            }
             _ => {}
         }
 
@@ -207,7 +211,7 @@ impl<A: Accelerometer, B: Backlight, D: Display, V: Vibrator> AppManager<A, B, D
                 Command::VibrationPattern(on, off, repetitions) => {
                     self.vibration_pattern(on, off, repetitions).await
                 }
-                Command::VibrationShort => self.short_vibration().await,
+                Command::VibrationShort => self.vibration_short().await,
             }
         }
         self.context.commands = Vec::new();
@@ -235,6 +239,10 @@ impl<A: Accelerometer, B: Backlight, D: Display, V: Vibrator> AppManager<A, B, D
 
     pub async fn vibration_pattern(&mut self, on: Duration, off: Duration, repetitions: u8) {
         self.vibrator.pattern(on, off, repetitions).await;
+    }
+
+    pub async fn vibration_short(&mut self) {
+        self.vibrator.pulse(Duration::from_millis(100)).await;
     }
 
     async fn switch_to(&mut self, new_id: AppId) {

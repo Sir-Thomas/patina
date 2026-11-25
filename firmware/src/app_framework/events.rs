@@ -8,6 +8,7 @@ pub enum SystemEvent {
     BluetoothConnected,
     BluetoothDisconnected,
     ButtonPress, // TODO: Deprecate. Button press never handled by app
+    Notification,
     Touch(TouchEvent),
     ScreenTimeout, // TODO: Decide how timeout is handled.
     Tick,

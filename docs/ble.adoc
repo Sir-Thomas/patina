@@ -61,8 +61,8 @@ TIP: GadgetBridge allows us to add an unsupported device. Long-press `Patina` an
 | Companion apps can write time to watch. The watch also acts as a client if the device has a CTS server.
 
 | Alert Notification Service | New Alert
-| | x | |
-| TODO
+| | x | | x
+| Watch listens for notifications. It stores them in a heapless::String<100>. TODO: Is this the correct size? Also, need to make this not panic if it doesn't fit.
 
 | Battery Service | Battery Level
 | x | | x | x

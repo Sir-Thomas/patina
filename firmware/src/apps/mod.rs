@@ -11,6 +11,7 @@ define_apps! {
     Buoyant => buoyant::BuoyantApp,
     Clock => clock::ClockApp,
     HelloWorld => hello_world::HelloWorldApp,
+    Notification => notification::NotificationApp,
     Settings => settings::SettingsApp,
     Stopwatch => stopwatch::StopwatchApp,
 }

@@ -135,6 +135,11 @@ impl<A: Accelerometer, B: Backlight, D: Display, V: Vibrator> AppManager<A, B, D
                 self.context.set_bluetooth_connected(false);
             }
             SystemEvent::Notification => {
+                self.switch_to(AppId::Notification).await;
+                if self.context.display_is_off() {
+                    self.turn_on_display().await;
+                    REFRESH_TIMEOUT.signal(());
+                }
                 self.vibration_short().await;
                 return;
             }

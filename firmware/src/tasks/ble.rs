@@ -3,7 +3,7 @@
 
 use crate::{
     app_framework::SystemEvent,
-    signals::EVENT_QUEUE,
+    signals::{EVENT_QUEUE, NOTIFICATION_QUEUE},
     tasks::ble::{
         clients::sync_time,
         servers::battery_task,
@@ -17,7 +17,7 @@ use embassy_executor::Spawner;
 use embassy_nrf::{gpio::Output, spim::Spim};
 use embassy_sync::{blocking_mutex::raw::NoopRawMutex, mutex::Mutex};
 use embassy_time::{Delay, Timer};
-use heapless::{CapacityError, Vec};
+use heapless::{CapacityError, String, Vec};
 use nrf_dfu_target::prelude::*;
 use nrf_sdc::{SoftdeviceController, mpsl::MultiprotocolServiceLayer};
 use pinetime_bsp::{ble::BleController, flash::XT25F32B};
@@ -340,8 +340,11 @@ async fn handle_write_event(
             cortex_m::peripheral::SCB::sys_reset();
         }
     } else if handle == server.notification.alert.handle {
+        let data: Vec<u8, 303> = event.with_data(|_, data| Vec::<u8, 303>::from_slice(data))?;
         let reply = event.accept()?;
-        info!("[ble] Notification");
+        let notification = parse_notification_data(data);
+        info!("[ble] Notification: {}", notification);
+        NOTIFICATION_QUEUE.send(notification).await;
         EVENT_QUEUE.send(SystemEvent::Notification).await;
         reply.send().await;
     } else {
@@ -353,4 +356,19 @@ async fn handle_write_event(
         });
     }
     Ok(())
+}
+
+fn parse_notification_data(data: Vec<u8, 303>) -> (String<100>, String<200>) {
+    let end = data.iter().position(|&b| b == 0).unwrap_or(3);
+    let n = end.min(103);
+    // The unwrap is okay because we guaruntee the slice will fit
+    let buf: Vec<u8, 100> = Vec::from_slice(&data[3..n]).unwrap();
+    // TODO: Fix this unwrap
+    let heading: String<100> = String::from_utf8(buf).unwrap();
+    let n = data.len().min(end + 201);
+    // The unwrap is okay because we guaruntee the slice will fit
+    let buf: Vec<u8, 200> = Vec::from_slice(&data[end + 1..n]).unwrap();
+    // TODO: Fix this unwrap
+    let message: String<200> = String::from_utf8(buf).unwrap();
+    (heading, message)
 }

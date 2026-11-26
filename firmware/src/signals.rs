@@ -1,6 +1,7 @@
 use embassy_sync::{
     blocking_mutex::raw::ThreadModeRawMutex, channel::Channel, signal::Signal, watch::Watch,
 };
+use heapless::String;
 use time::{PlainDateTime, Time};
 
 use crate::app_framework::events::SystemEvent;
@@ -16,6 +17,13 @@ pub static BATTERY: Watch<ThreadModeRawMutex, (u8, bool, u32), BATTERY_WATCHERS>
 
 const EVENT_QUEUE_SIZE: usize = 5;
 pub static EVENT_QUEUE: Channel<ThreadModeRawMutex, SystemEvent, EVENT_QUEUE_SIZE> = Channel::new();
+
+const NOTIFICATION_QUEUE_SIZE: usize = 5;
+pub static NOTIFICATION_QUEUE: Channel<
+    ThreadModeRawMutex,
+    (String<100>, String<200>),
+    NOTIFICATION_QUEUE_SIZE,
+> = Channel::new();
 
 pub static REFRESH_TIMEOUT: Signal<ThreadModeRawMutex, ()> = Signal::new();
 pub static CHANGE_DISPLAY_STATE: Signal<ThreadModeRawMutex, bool> = Signal::new();

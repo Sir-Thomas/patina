@@ -1,6 +1,7 @@
 use crate::{
-    app_framework::{AppContext, EventResponse, context::Command, events::SystemEvent},
+    app_framework::{EventResponse, events::SystemEvent},
     apps::{AppId, AppInstance},
+    signals::BATTERY,
     tasks::{self, ble::ble_runner},
 };
 use defmt::{debug, info};
@@ -14,6 +15,7 @@ use embassy_time::Duration;
 use embedded_graphics::{pixelcolor::Rgb565, prelude::*};
 use heapless::Vec;
 use nrf_sdc::mpsl::Flash;
+use patina_core::app_framework::context::{AppContext, Command};
 use patina_hal::{
     ScreenOrientation, accelerometer::Accelerometer, backlight::Backlight, display::Display,
     vibrator::Vibrator,
@@ -87,6 +89,11 @@ impl<A: Accelerometer, B: Backlight, D: Display, V: Vibrator> AppManager<A, B, D
         vibrator: V,
     ) -> Self {
         let app_id = AppId::Clock;
+        let battery = || {
+            BATTERY
+                .try_get()
+                .expect("No battery value available. This should not be possible.")
+        };
         let brightness = backlight.brightness();
         let mut time_watcher = CURRENT_TIME.anon_receiver();
         let time = time_watcher.try_get().unwrap_or(PlainDateTime::MIN);
@@ -94,7 +101,7 @@ impl<A: Accelerometer, B: Backlight, D: Display, V: Vibrator> AppManager<A, B, D
             accelerometer,
             app_id,
             backlight,
-            context: AppContext::new(brightness, firmware_is_validated(), time),
+            context: AppContext::new(battery, brightness, firmware_is_validated(), time),
             current_app: AppInstance::new(app_id),
             display,
             flash,

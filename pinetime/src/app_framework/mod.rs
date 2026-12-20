@@ -1,9 +1,8 @@
-pub mod context;
 pub mod events;
 pub mod traits;
 
-pub use context::AppContext;
 pub use events::{EventResponse, SystemEvent};
+pub use patina_core::app_framework::context::AppContext;
 pub use traits::WatchApp;
 
 // Prelude for apps to use

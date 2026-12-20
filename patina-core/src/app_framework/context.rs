@@ -1,9 +1,7 @@
 use embassy_time::Duration;
+use heapless::Vec;
 use patina_hal::backlight::BrightnessLevel;
 use time::PlainDateTime;
-
-use crate::app_framework::prelude::*;
-use crate::signals::BATTERY;
 
 #[derive(Clone, Debug)]
 pub enum Command {
@@ -18,6 +16,7 @@ pub enum Command {
 
 pub struct AppContext {
     pub accelerometer: Option<(i16, i16, i16)>,
+    pub battery: fn() -> (u8, bool, u32),
     pub bluetooth_connected: bool,
     pub brightness: BrightnessLevel,
     pub firmware_is_validated: bool,
@@ -28,12 +27,14 @@ pub struct AppContext {
 
 impl AppContext {
     pub fn new(
+        battery: fn() -> (u8, bool, u32),
         brightness: BrightnessLevel,
         firmware_is_validated: bool,
         time: PlainDateTime,
     ) -> Self {
         Self {
             accelerometer: None,
+            battery,
             bluetooth_connected: false,
             brightness,
             firmware_is_validated,
@@ -68,9 +69,7 @@ impl AppContext {
     }
 
     pub fn battery(&self) -> (u8, bool, u32) {
-        BATTERY
-            .try_get()
-            .expect("There will always be a valid battery value")
+        (self.battery)()
     }
 
     pub fn set_brightness(&mut self, brightness: BrightnessLevel) {

@@ -1,5 +1,5 @@
 [workspace]
-members = ["patina-hal", "pinetime", "pinetime-bsp", "simulator"]
+members = ["patina-core","patina-hal", "pinetime", "pinetime-bsp", "simulator"]
 resolver = "3"
 
 [workspace.package]
@@ -26,10 +26,12 @@ embedded-graphics = { version = "0.8.2", features = ["defmt"] }
 embedded-hal-async = { version = "1.0.0", features = ["defmt-03"] }
 embedded-layout = "0.4.2"
 embedded-storage-async = "0.4.2"
+heapless = { version = "0.9.3", features = ["defmt"] }
 lcd-async = "0.1.3"
 nrf-sdc = { version = "0.4.0", default-features = false, features = ["defmt", "nrf52832", "peripheral"] }
 spi-memory-async = "0.2.0"
 static_cell = "2.1.1"
+time = { version = "0.3.55", default-features = false }
 
 [patch.crates-io]
 nrf-sdc = { git = "https://github.com/alexmoon/nrf-sdc.git", rev = "9cf87fa7883b89b2d4dc7cd94864da7927bd858c" }

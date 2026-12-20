@@ -1,5 +1,5 @@
 [package]
-name = "patina-firmware"
+name = "pinetime"
 version.workspace = true
 edition.workspace = true
 description.workspace = true
